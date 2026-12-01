@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大学路 · 四面体构筑物形态谱系</title>
+<style>
+  :root{
+    --bg:#0b1116; --panel:#121c23; --panel2:#18262f; --line:#2b3f4b;
+    --ink:#e8eef1; --muted:#8fa6b2; --accent:#e8b878; --accent2:#7fd1d8;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+    font:13px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif}
+  #app{display:grid;grid-template-columns:320px 1fr 306px;height:100vh;overflow:hidden}
+  aside{padding:18px 16px;overflow-y:auto;background:var(--panel)}
+  #left{border-right:1px solid var(--line)}
+  #right{border-left:1px solid var(--line);background:var(--panel2)}
+  h1{font-size:16.5px;margin:0 0 2px;letter-spacing:.02em;font-weight:600}
+  .sub{color:var(--muted);font-size:11px;margin:0 0 14px;letter-spacing:.04em}
+  .grouphdr{margin:16px 0 8px;font-size:10px;letter-spacing:.16em;color:var(--muted)}
+  #tree{width:100%;height:auto;display:block;overflow:visible}
+  .tnode{cursor:pointer}
+  .tnode circle{transition:r .12s, fill .12s}
+  .tnode:hover circle.main{stroke:var(--accent);stroke-width:1.6}
+  .tlabel{font-size:9.5px;fill:#b9cbd5;pointer-events:none}
+  .tlabel.on{fill:var(--accent);font-weight:600}
+  .station-txt{font-size:10px;fill:#7f97a4;letter-spacing:.05em}
+  .station-hint{font-size:8px;fill:#5d7480}
+  .axisline{stroke:#2b3f4b;stroke-width:1}
+  .branch{stroke:#38505d;stroke-width:1.1;fill:none}
+  .branch.chosen{stroke:#7a6a3f}
+  .legend2{display:flex;flex-wrap:wrap;gap:8px 12px;margin-top:10px;font-size:10px;color:#8fa6b2}
+  .legend2 i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:middle}
+  .selring{fill:none;stroke:var(--accent);stroke-width:1.4;stroke-dasharray:2.4 2}
+  #stage{position:relative;background:radial-gradient(120% 90% at 50% 8%,#1a2a34 0%,#0b1116 72%)}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .hud{position:absolute;left:16px;top:14px;pointer-events:none}
+  .hud h2{margin:0;font-size:15px;font-weight:600}
+  .hud .meta{color:var(--muted);font-size:11px;margin-top:2px;letter-spacing:.03em}
+  .hint{position:absolute;left:16px;bottom:12px;color:#6f8894;font-size:10.5px;pointer-events:none}
+  #right h2{font-size:14px;margin:0 0 3px;font-weight:600}
+  #right .tag{display:inline-block;font-size:10px;padding:1.5px 7px;border-radius:20px;
+    border:1px solid var(--line);color:var(--accent2);margin-bottom:12px}
+  .sec{margin-top:15px}
+  .sec .k{font-size:10px;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:5px}
+  .sec p{margin:0;color:#c2d2da;font-size:12px;line-height:1.75}
+  .sizes{display:flex;gap:7px;margin-top:13px}
+  .sizes div{flex:1;background:#0f1a21;border:1px solid var(--line);border-radius:6px;
+    padding:6px 8px;text-align:center}
+  .sizes b{display:block;font-size:13px;color:var(--accent2);font-weight:600}
+  .sizes span{font-size:9.5px;color:var(--muted);letter-spacing:.08em}
+  .btns{display:flex;gap:6px;margin-top:14px;flex-wrap:wrap}
+  button{background:#203240;color:var(--ink);border:1px solid #35505f;border-radius:6px;
+    padding:6px 11px;font-size:11.5px;cursor:pointer;transition:background .13s}
+  button:hover{background:#2b4353}
+  button.on{border-color:var(--accent);color:var(--accent)}
+  .sw{display:flex;justify-content:space-between;align-items:center;margin-top:9px;font-size:11.5px;color:#b9c9d2}
+  .sw input{accent-color:var(--accent)}
+  .warn{margin-top:13px;padding:8px 10px;border-radius:6px;background:#3a2226;
+    border:1px solid #6d3a41;color:#f0b3ba;font-size:11px;line-height:1.6}
+  .stat{margin-top:16px;padding-top:11px;border-top:1px solid var(--line);color:#6f8894;font-size:10.5px}
+  .stat b{color:var(--accent2);font-weight:600}
+  @media(max-width:1140px){#app{grid-template-columns:230px 1fr}#right{display:none}}
+  @media(max-width:760px){#app{grid-template-columns:1fr;grid-template-rows:auto 1fr}#left{max-height:38vh}}
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="left">
+    <h1>形态演化树</h1>
+    <p class="sub">只用棱-棱 / 顶-顶连接 · 零穿模</p>
+    <svg id="tree" viewBox="0 0 300 470" role="img"
+         aria-label="按人体姿态分层的四面体形态演化树"></svg>
+    <div class="legend2">
+      <span><i style="background:#e8b878"></i>最终入选 5</span>
+      <span><i style="background:#7fa6b8"></i>候选</span>
+      <span><i style="background:#556c79"></i>未选</span>
+      <span><i style="background:#b3656e"></i>几何不成立</span>
+    </div>
+    <div class="stat" id="stat"></div>
+  </aside>
+
+  <section id="stage">
+    <canvas id="cv"></canvas>
+    <div class="hud"><h2 id="hudName">—</h2><div class="meta" id="hudMeta"></div></div>
+    <div class="hint" id="hint">拖动旋转 · 滚轮缩放 · 双击复位</div>
+  </section>
+
+  <aside id="right">
+    <h2 id="rName">—</h2>
+    <span class="tag" id="rTag">—</span>
+    <div class="sizes" id="rSizes"></div>
+    <div class="warn" id="rWarn" style="display:none"></div>
+    <div class="sec"><div class="k">构造 / Construction</div><p id="rNote"></p></div>
+    <div class="sec"><div class="k">人的姿态 / Posture</div><p id="rPost"></p></div>
+    <div class="sec"><div class="k">接触关系 / Contact</div><p id="rInter"></p></div>
+    <div class="btns">
+      <button id="bRotate" class="on">自动旋转</button>
+      <button id="bFig" class="on">人体尺度</button>
+      <button id="bOpen">开合动画</button>
+    </div>
+    <div class="sw"><label>单元膨胀 <span id="vInfl">1.00</span></label>
+      <input id="sInfl" type="range" min="70" max="118" value="100" style="width:118px"></div>
+    <div class="sw"><label>显示吊索</label>
+      <input id="cHang" type="checkbox" checked></div>
+    <div class="stat">人体参考 1.70 m · 单元 0.72 m<br>所有形态由 <b>几何推导</b> 生成, 非手摆位</div>
+  </aside>
+</div>
+
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const FORMS = [{"id": "E2", "name": "双页", "cls": "edge", "n": 2, "units": [{"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.623538], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -1.0, -0.0, 0.623538], [0.0, 0.0, -1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [0.72, 1.247, 1.176], "note": "两个单元共用一整条棱、各自朝相反方向展开, 像一本打开的书。", "posture": "从侧向坐进去: 一面在背后、一面在身侧; 也可以跨坐在共用棱上", "inter": "共用一条完整棱; 两页夹角 180°, 中间是通透的凹角", "tier": "short", "vertexSet": "edge"}, {"id": "E3", "name": "三叶", "cls": "edge", "n": 3, "units": [{"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.61304], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.5, -0.866025, 0.61304], [0.0, 0.866025, -0.5, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.5, 0.866025, 0.61304], [0.0, -0.866025, -0.5, 0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [0.72, 1.237, 1.128], "note": "三个单元绕一条棱各转 120°, 形成三向展开的对称扇。", "posture": "站: 站在三叶交汇的凹角里, 两面护住肩背; 坐: 靠在任意两页之间", "inter": "三页夹角各 120°, 上方完全敞开, 视线不挡", "tier": "final", "vertexSet": "edge"}, {"id": "E4", "name": "四叶", "cls": "edge", "n": 4, "units": [{"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.623538], [0.0, 0.0, 1.0, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 0.0, -1.0, 0.623538], [0.0, 1.0, 0.0, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -1.0, -0.0, 0.623538], [0.0, 0.0, -1.0, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.0, 1.0, 0.623538], [0.0, -1.0, -0.0, -0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [0.72, 1.247, 1.247], "note": "四个单元绕棱各转 90°, 是能保持上下通透的最大扇面。", "posture": "环坐: 四叶围出四个方向, 人坐在棱的正下方", "inter": "四页各 90°, 四周有遮挡但顶部开口", "tier": "short", "vertexSet": "edge"}, {"id": "E5", "name": "五叶", "cls": "edge", "n": 5, "units": [{"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.513697], [0.0, 0.0, 1.0, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 0.309017, -0.951057, 0.513697], [0.0, 0.951057, 0.309017, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.809017, -0.587785, 0.513697], [0.0, 0.587785, -0.809017, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.809017, 0.587785, 0.513697], [0.0, -0.587785, -0.809017, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 0.309017, 0.951057, 0.513697], [0.0, -0.951057, 0.309017, -0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [0.72, 1.137, 1.191], "note": "五个单元绕棱各转 72°, 达到棱-棱连接的上限 (再少 1.5° 就穿插)。", "posture": "蜷坐/侧躺: 从缺口钻进五页围合的空间; 这是最接近 '贝壳' 的形态", "inter": "五页各 72°, 围合约 300°, 缺口朝上, 是唯一能挡侧风的扇面", "tier": "final", "vertexSet": "edge"}, {"id": "E6", "name": "六叶·越界", "cls": "edge", "n": 6, "units": [{"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.623538], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 0.5, -0.866025, 0.623538], [0.0, 0.866025, 0.5, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.5, -0.866025, 0.623538], [0.0, 0.866025, -0.5, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -1.0, -0.0, 0.623538], [0.0, 0.0, -1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, -0.5, 0.866025, 0.623538], [0.0, -0.866025, -0.5, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, 0.0], [0.0, 0.5, 0.866025, 0.623538], [0.0, -0.866025, 0.5, 0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [0.72, 1.247, 1.176], "note": "六个单元绕棱各转 60° —— 60° < 二面角 70.53°, 必然穿插。", "posture": "（不可实现）", "inter": "几何上限: 一条棱最多 5 个单元; 第 6 个会插进相邻单元", "tier": "invalid", "vertexSet": "edge"}, {"id": "V2", "name": "双星", "cls": "vertex", "n": 2, "units": [{"M": [[0.0, 1.0, 0.0, -0.440908], [-1.0, 0.0, -0.0, 0.36], [-0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[-0.0, -1.0, -0.0, 0.440908], [1.0, -0.0, -0.0, 0.36], [0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [1.176, 0.72, 0.624], "note": "两个单元在同一个顶点对接、朝相反方向, 形成细腰。", "posture": "低头钻过: 细腰下方净高约 1.1 m; 站: 靠在细腰上", "inter": "两单元上下反向, 只在一点相接, 中间可以穿人", "tier": "final", "vertexSet": "std"}, {"id": "V3", "name": "三星", "cls": "vertex", "n": 3, "units": [{"M": [[0.0, 1.0, 0.0, -0.440908], [-1.0, 0.0, -0.0, 0.689117], [-0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.866025, -0.5, -0.0, 0.220454], [0.5, 0.866025, 0.0, 0.307279], [0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[-0.866025, -0.5, 0.0, 0.220454], [0.5, -0.866025, -0.0, 1.070955], [0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}], "size": [1.194, 1.378, 0.624], "note": "三个单元共用一个顶点, 朝平面上的三个方向张开。", "posture": "坐: 三个方向各给一面靠背, 人坐在顶点下方", "inter": "三支互成 120°, 顶部完全敞开, 是最通透的坐靠", "tier": "short", "vertexSet": "std"}, {"id": "V4", "name": "四星", "cls": "vertex", "n": 4, "units": [{"M": [[0.788675, 0.57735, -0.211325, -0.254558], [-0.57735, 0.57735, -0.57735, 0.412699], [-0.211325, 0.57735, 0.788675, -0.254558], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.211325, 0.57735, 0.788675, -0.254558], [-0.57735, -0.57735, 0.57735, 0.921815], [0.788675, -0.57735, 0.211325, 0.254558], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.788675, -0.57735, -0.211325, 0.254558], [0.57735, 0.57735, 0.57735, 0.412699], [-0.211325, -0.57735, 0.788675, 0.254558], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.211325, -0.57735, 0.788675, 0.254558], [0.57735, -0.57735, -0.57735, 0.921815], [0.788675, 0.57735, 0.211325, -0.254558], [0.0, 0.0, 0.0, 1.0]]}], "size": [1.247, 1.335, 1.335], "note": "四个单元共用一个顶点, 方向正对立方体的四个交错顶点 —— 凯普勒星形八面体构形。", "posture": "站: 站在四个方向之间, 每一面都能靠; 坐: 四面环绕", "inter": "四支夹角 109.5°, 分布均匀, 上下各留通口", "tier": "final", "vertexSet": "std"}, {"id": "V6", "name": "六星", "cls": "vertex", "n": 6, "units": [{"M": [[0.0, 1.0, 0.0, -0.440908], [-1.0, 0.0, -0.0, 0.587877], [-0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[-0.0, -1.0, -0.0, 0.440908], [1.0, -0.0, -0.0, 0.587877], [0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, 0.0, 0.0, -0.0], [0.0, 1.0, 0.0, 0.146969], [0.0, 0.0, 1.0, -0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[-1.0, 0.0, 0.0, 0.0], [-0.0, -1.0, -0.0, 1.028785], [-0.0, -0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, -0.0, -0.0, -0.0], [-0.0, 0.0, -1.0, 0.587877], [0.0, 1.0, 0.0, -0.440908], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[1.0, -0.0, 0.0, 0.0], [-0.0, -0.0, 1.0, 0.587877], [-0.0, -1.0, -0.0, 0.440908], [0.0, 0.0, 0.0, 1.0]]}], "size": [1.176, 1.176, 1.176], "note": "六个单元共用一个顶点, 沿三个坐标轴前后伸出。", "posture": "站: 仰头, 六个方向在头顶合拢; 环绕: 六个方向都可倚靠", "inter": "六支各 90°, 形成不开合的穹顶骨架", "tier": "short", "vertexSet": "std"}, {"id": "V8", "name": "八星", "cls": "vertex", "n": 8, "units": [{"M": [[0.442917, -0.841795, 0.308555, 0.345689], [0.841795, 0.272016, -0.46625, 0.576757], [0.308555, 0.46625, 0.829099, -0.217147], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[-0.692491, -0.693653, 0.198247, 0.280372], [0.693653, -0.715712, -0.08125, 1.012254], [0.198247, 0.08125, 0.976779, -0.047398], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.980334, 0.1332, -0.145613, -0.084194], [-0.1332, -0.097819, -0.98625, 0.73982], [-0.145613, 0.98625, -0.078153, -0.44642], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.121471, 0.875379, 0.467928, -0.411427], [-0.875379, -0.12776, 0.46625, 0.753022], [0.467928, -0.46625, 0.750769, 0.193999], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.938851, -0.34362, -0.022022, 0.12604], [0.34362, 0.93092, 0.12375, 0.286241], [-0.022022, -0.12375, 0.992069, 0.042988], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.772274, -0.491503, -0.402514, 0.191243], [0.491503, 0.060816, 0.86875, 0.669877], [-0.402514, -0.86875, 0.288541, 0.371465], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.865873, 0.137699, 0.480939, -0.086178], [-0.137699, -0.858633, 0.49375, 1.075269], [0.480939, -0.49375, -0.724506, 0.206124], [0.0, 0.0, 0.0, 1.0]]}, {"M": [[0.639723, 0.762247, -0.098666, -0.361546], [-0.762247, 0.612702, -0.20875, 0.426546], [-0.098666, 0.20875, 0.972979, -0.103614], [0.0, 0.0, 0.0, 1.0]]}], "size": [1.309, 1.407, 1.247], "note": "八个单元共用一个顶点, 方向按球面均匀分布, 最小夹角 60.5° —— 顶点连接的实际上限附近。", "posture": "包围: 站在中心, 八个方向从四面八方围过来", "inter": "下限夹角 60.5°, 再密就会穿插; 这是顶点共享的极限密度", "tier": "out", "vertexSet": "std"}];
+const TREE  = {"stations": [{"id": "S0", "name": "穿过", "pose": "duck", "hint": "净高 1.0–1.2 m", "y": 0.06}, {"id": "S1", "name": "倚靠", "pose": "lean", "hint": "齐腰 0.85–1.0 m", "y": 0.29}, {"id": "S2", "name": "坐憩", "pose": "sit", "hint": "座高 0.42–0.46 m", "y": 0.52}, {"id": "S3", "name": "环坐", "pose": "sit", "hint": "三面以上围合", "y": 0.75}, {"id": "S4", "name": "蜷卧", "pose": "lie", "hint": "可侧躺或蜷卧", "y": 0.97}], "nodes": [{"id": "E2", "name": "双页", "cls": "edge", "n": 2, "size": [0.72, 1.247, 1.176], "note": "两个单元共用一整条棱、各自朝相反方向展开, 像一本打开的书。", "posture": "从侧向坐进去: 一面在背后、一面在身侧; 也可以跨坐在共用棱上", "inter": "共用一条完整棱; 两页夹角 180°, 中间是通透的凹角", "station": "S2", "parent": null, "tier": "short", "final": false}, {"id": "E3", "name": "三叶", "cls": "edge", "n": 3, "size": [0.72, 1.237, 1.128], "note": "三个单元绕一条棱各转 120°, 形成三向展开的对称扇。", "posture": "站: 站在三叶交汇的凹角里, 两面护住肩背; 坐: 靠在任意两页之间", "inter": "三页夹角各 120°, 上方完全敞开, 视线不挡", "station": "S3", "parent": "E2", "tier": "final", "final": true}, {"id": "E4", "name": "四叶", "cls": "edge", "n": 4, "size": [0.72, 1.247, 1.247], "note": "四个单元绕棱各转 90°, 是能保持上下通透的最大扇面。", "posture": "环坐: 四叶围出四个方向, 人坐在棱的正下方", "inter": "四页各 90°, 四周有遮挡但顶部开口", "station": "S3", "parent": "E3", "tier": "short", "final": false}, {"id": "E5", "name": "五叶", "cls": "edge", "n": 5, "size": [0.72, 1.137, 1.191], "note": "五个单元绕棱各转 72°, 达到棱-棱连接的上限 (再少 1.5° 就穿插)。", "posture": "蜷坐/侧躺: 从缺口钻进五页围合的空间; 这是最接近 '贝壳' 的形态", "inter": "五页各 72°, 围合约 300°, 缺口朝上, 是唯一能挡侧风的扇面", "station": "S4", "parent": "E4", "tier": "final", "final": true}, {"id": "E6", "name": "六叶·越界", "cls": "edge", "n": 6, "size": [0.72, 1.247, 1.176], "note": "六个单元绕棱各转 60° —— 60° < 二面角 70.53°, 必然穿插。", "posture": "（不可实现）", "inter": "几何上限: 一条棱最多 5 个单元; 第 6 个会插进相邻单元", "station": "S4", "parent": "E5", "tier": "invalid", "final": false}, {"id": "V2", "name": "双星", "cls": "vertex", "n": 2, "size": [1.176, 0.72, 0.624], "note": "两个单元在同一个顶点对接、朝相反方向, 形成细腰。", "posture": "低头钻过: 细腰下方净高约 1.1 m; 站: 靠在细腰上", "inter": "两单元上下反向, 只在一点相接, 中间可以穿人", "station": "S0", "parent": null, "tier": "final", "final": true}, {"id": "V3", "name": "三星", "cls": "vertex", "n": 3, "size": [1.194, 1.378, 0.624], "note": "三个单元共用一个顶点, 朝平面上的三个方向张开。", "posture": "坐: 三个方向各给一面靠背, 人坐在顶点下方", "inter": "三支互成 120°, 顶部完全敞开, 是最通透的坐靠", "station": "S1", "parent": "V2", "tier": "short", "final": false}, {"id": "V4", "name": "四星", "cls": "vertex", "n": 4, "size": [1.247, 1.335, 1.335], "note": "四个单元共用一个顶点, 方向正对立方体的四个交错顶点 —— 凯普勒星形八面体构形。", "posture": "站: 站在四个方向之间, 每一面都能靠; 坐: 四面环绕", "inter": "四支夹角 109.5°, 分布均匀, 上下各留通口", "station": "S3", "parent": "V3", "tier": "final", "final": true}, {"id": "V6", "name": "六星", "cls": "vertex", "n": 6, "size": [1.176, 1.176, 1.176], "note": "六个单元共用一个顶点, 沿三个坐标轴前后伸出。", "posture": "站: 仰头, 六个方向在头顶合拢; 环绕: 六个方向都可倚靠", "inter": "六支各 90°, 形成不开合的穹顶骨架", "station": "S3", "parent": "V4", "tier": "short", "final": false}, {"id": "V8", "name": "八星", "cls": "vertex", "n": 8, "size": [1.309, 1.407, 1.247], "note": "八个单元共用一个顶点, 方向按球面均匀分布, 最小夹角 60.5° —— 顶点连接的实际上限附近。", "posture": "包围: 站在中心, 八个方向从四面八方围过来", "inter": "下限夹角 60.5°, 再密就会穿插; 这是顶点共享的极限密度", "station": "S3", "parent": "V6", "tier": "out", "final": false}], "edges": [{"from": "E2", "to": "E3"}, {"from": "E3", "to": "E4"}, {"from": "E4", "to": "E5"}, {"from": "E5", "to": "E6"}, {"from": "V2", "to": "V3"}, {"from": "V3", "to": "V4"}, {"from": "V4", "to": "V6"}, {"from": "V6", "to": "V8"}], "lineage": {"edge": {"name": "棱-棱 铰接支", "sub": "共用一条棱", "logic": "绕一条棱张开。叶片数决定围合多少, 上限 5 片 (6 片必然穿插)。这一支最 '活': 开合角度可随人数变。", "limit": "≤ 5 片 / 条棱"}, "vertex": {"name": "顶-顶 放射支", "sub": "共用一个顶点", "logic": "从一个点朝不同方向伸出。方向数决定包裹得多密, 下限夹角约 50°, 所以 9–10 个方向就到顶。", "limit": "≤ 8–10 方向 / 个顶点"}}, "selected": [{"id": "V2", "role": "穿越节点", "why": "唯一在悬索下形成 '门洞' 的形态 —— 人低头穿过而不是停下"}, {"id": "E3", "role": "动态坐憩", "why": "三叶 120° 张开, 开合角随人数变, 一个单元组服务 1–3 人, 顶部通透"}, {"id": "V4", "role": "标准坐靠", "why": "109.5° 均匀四向, 每面都能靠; 悬挂只需 1 个吊点"}, {"id": "E5", "role": "侧风屏蔽", "why": "五叶围合近 300°, 棱-棱连接的极限; 唯一能挡侧风的形态"}, {"id": "E4", "role": "多人环坐", "why": "四叶 90° 环绕, 顶部开口, 对应集市时的小型停留圈"}]};
+
+// ---------------------------------------------------------------- scene
+const cv = document.getElementById('cv');
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({canvas:cv, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.setClearColor(0x152430, 1);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+const scene = new THREE.Scene();
+
+scene.fog = new THREE.Fog(0x0b1116, 22, 62);
+const cam = new THREE.PerspectiveCamera(38, 1, 0.05, 120);
+cam.position.set(3.4, 2.35, 4.6);
+const ctl = new OrbitControls(cam, cv);
+ctl.target.set(0, 1.15, 0);
+ctl.enableDamping = true; ctl.dampingFactor = .07;
+ctl.minDistance = 1.2; ctl.maxDistance = 16;
+ctl.maxPolarAngle = Math.PI*0.53;
+ctl.autoRotateSpeed = .55;
+
+scene.add(new THREE.HemisphereLight(0xbcd8e6, 0x24313a, 1.25));
+const key = new THREE.DirectionalLight(0xfff0d8, 2.0);
+key.position.set(4.5,7.5,3.5); key.castShadow = true;
+key.shadow.mapSize.set(2048,2048);
+const sc = key.shadow.camera;
+sc.left=-7; sc.right=7; sc.top=8; sc.bottom=-2; sc.near=.5; sc.far=26;
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x8fd4ff, .85);
+rim.position.set(-5,3,-4.5); scene.add(rim);
+
+// ground
+const farGround = new THREE.Mesh(new THREE.CircleGeometry(120,64), new THREE.MeshBasicMaterial({color:0x132029}));
+farGround.rotation.x=-Math.PI/2; farGround.position.y=-0.01; scene.add(farGround);
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(40, 96),
+  new THREE.MeshStandardMaterial({color:0x18242c, roughness:.96, metalness:0})
+);
+ground.rotation.x = -Math.PI/2; ground.receiveShadow = true; scene.add(ground);
+const grid = new THREE.PolarGridHelper(9, 8, 9, 72, 0x27394a, 0x1d2c38);
+grid.material.opacity = .45; grid.material.transparent = true; scene.add(grid);
+// 1m human-scale ruler ring
+const ringG = new THREE.Mesh(new THREE.RingGeometry(.995,1.005,96),
+  new THREE.MeshBasicMaterial({color:0x3d5866, side:THREE.DoubleSide, transparent:true, opacity:.6}));
+ringG.rotation.x=-Math.PI/2; ringG.position.y=.002; scene.add(ringG);
+
+// ---------------------------------------------------------------- unit geometry
+const EDGE=0.72, H=EDGE*Math.sqrt(2/3);
+const edgeGeo = new THREE.EdgesGeometry(new THREE.TetrahedronGeometry(0.5,0));
+const rodGeo = new THREE.CylinderGeometry(.0068,.0068,1,6,1);
+
+const skinMat = new THREE.MeshPhysicalMaterial({
+  color:0xbcd8e6, transparent:true, opacity:.62, roughness:.30, metalness:0,
+  transmission:.10, thickness:.30, ior:1.34, clearcoat:.40, clearcoatRoughness:.45,
+  side:THREE.DoubleSide, depthWrite:false
+});
+const edgeMat = new THREE.LineBasicMaterial({color:0xa9c4d2, transparent:true, opacity:.85});
+const rodMat = new THREE.MeshStandardMaterial({color:0xd6dee3, roughness:.35, metalness:.82});
+const nodeMat = new THREE.MeshStandardMaterial({color:0xe8b878, roughness:.3, metalness:.7,
+  emissive:0x4a2f10, emissiveIntensity:.7});
+
+// 两个单元族的本地顶点 (与 tetra.py 一致)
+const H0 = H;
+const STD_VERTS = (()=>{
+  const rb = EDGE/Math.sqrt(3);
+  const base = [Math.PI/2, Math.PI/2+2*Math.PI/3, Math.PI/2+4*Math.PI/3].map(a=>
+    [rb*Math.cos(a), -H0/4, rb*Math.sin(a)]);
+  const V = [[0,H0*3/4,0], ...base];
+  const c = V.reduce((a,b)=>[a[0]+b[0]/4,a[1]+b[1]/4,a[2]+b[2]/4],[0,0,0]);
+  return V.map(v=>[v[0]-c[0], v[1]-c[1], v[2]-c[2]]);
+})();
+const EDGE_VERTS = (()=>{
+  const E = EDGE, r = Math.sqrt(3)*E/2;
+  const a=[E/2,0,0], b=[-E/2,0,0], c=[0,r,0];
+  const y=(r*r-E*E/4)/(2*r), z=Math.sqrt(Math.max(0,3*E*E/4-y*y));
+  return [a,b,c,[0,y,z]];   // 顶点 0-1 为共享棱, 沿 X
+})();
+
+// 由 4 个顶点 (局部坐标) 构造单元网格: 皮肤 + 骨架 + 节点
+function tetraGeometryFrom(verts){
+  const V = verts.map(v=>new THREE.Vector3(...v));
+  const geoms = [];
+  const F = [[0,1,2],[0,2,3],[0,3,1],[1,3,2]];
+  const pos = [];
+  F.forEach(f=>{
+    [V[f[0]], V[f[1]], V[f[2]]].forEach(v=>pos.push(v.x,v.y,v.z));
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.computeVertexNormals();
+  return g;
+}
+
+function makeUnit(verts){
+  const V = (verts || STD_VERTS).map(v=>new THREE.Vector3(...v));
+  const g = new THREE.Group();
+  const geo = tetraGeometryFrom(verts || STD_VERTS);
+  const skin = new THREE.Mesh(geo, skinMat);
+  skin.castShadow = true;
+  g.add(skin);
+  // 棱线
+  const ep = [];
+  [[0,1],[0,2],[0,3],[1,2],[1,3],[2,3]].forEach(([i,j])=>{
+    ep.push(V[i].x,V[i].y,V[i].z, V[j].x,V[j].y,V[j].z);
+  });
+  const eg = new THREE.BufferGeometry();
+  eg.setAttribute('position', new THREE.Float32BufferAttribute(ep, 3));
+  g.add(new THREE.LineSegments(eg, edgeMat));
+  // 中心球 + 四根杆 + 顶点节点
+  const centre = new THREE.Mesh(new THREE.SphereGeometry(EDGE*0.055,12,10), rodMat);
+  g.add(centre);
+  V.forEach(v=>{
+    const len = v.length();
+    const rod = new THREE.Mesh(rodGeo, rodMat);
+    rod.position.copy(v.clone().multiplyScalar(.5));
+    rod.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), v.clone().normalize());
+    rod.scale.set(1,len,1); g.add(rod);
+    const node = new THREE.Mesh(new THREE.SphereGeometry(EDGE*0.033,10,8), nodeMat);
+    node.position.copy(v); g.add(node);
+  });
+  return g;
+}
+
+// ---------------------------------------------------------------- human figure (1.70 m)
+const skinP = new THREE.MeshStandardMaterial({color:0xd9b79c, roughness:.85, metalness:0});
+const cloth = new THREE.MeshStandardMaterial({color:0x3b4c58, roughness:.9, metalness:0});
+function limb(a,b,r,mat){
+  const d=new THREE.Vector3().subVectors(b,a); const len=d.length();
+  const m=new THREE.Mesh(new THREE.CapsuleGeometry(r,Math.max(.001,len-2*r),4,8),mat);
+  m.position.copy(a).add(d.clone().multiplyScalar(.5));
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0), d.clone().normalize());
+  m.castShadow=true; return m;
+}
+const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+function figure(pose){
+  const g=new THREE.Group();
+  const H1=1.70;
+  const add=p=>{g.add(p);return p};
+  if(pose==='stand'){
+    const hip=V(0,.52,0), chest=V(0,.98,0), neck=V(0,1.23,0), head=V(0,1.38,0);
+    add(limb(hip,chest,.085,cloth));
+    add(limb(chest,neck,.055,skinP));
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.105,16,14),skinP);h.position.copy(head);h.castShadow=true;add(h);
+    for(const s of [-1,1]){
+      add(limb(V(s*.09,.52,0),V(s*.075,.27,0),.055,cloth));
+      add(limb(V(s*.075,.27,0),V(s*.07,.03,0),.05,cloth));
+      add(limb(V(s*.16,.96,0),V(s*.235,.75,0),.045,cloth));
+      add(limb(V(s*.235,.75,0),V(s*.25,.56,0),.042,skinP));
+    }
+  } else if(pose==='sit'){
+    const hip=V(0,.46,-.02), chest=V(0,.82,.02), neck=V(0,1.02,.03), head=V(0,1.15,.03);
+    add(limb(hip,chest,.085,cloth));
+    add(limb(chest,neck,.05,skinP));
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.10,16,14),skinP);h.position.copy(head);h.castShadow=true;add(h);
+    for(const s of [-1,1]){
+      add(limb(V(s*.09,.46,0),V(s*.11,.46,.42),.06,cloth));   // thigh forward
+      add(limb(V(s*.11,.46,.42),V(s*.11,.04,.40),.052,cloth)); // shin down
+      add(limb(V(s*.17,.80,.02),V(s*.2,.62,.22),.043,cloth));
+      add(limb(V(s*.2,.62,.22),V(s*.19,.60,.40),.04,skinP));
+    }
+  } else if(pose==='lie'){
+    // lying on back, feet toward +Z
+    const hip=V(0,.16,-.42), chest=V(0,.16,.05), neck=V(0,.16,.38), head=V(0,.18,.50);
+    add(limb(hip,chest,.085,cloth));
+    add(limb(chest,neck,.05,skinP));
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.10,16,14),skinP);h.position.copy(head);h.castShadow=true;add(h);
+    for(const s of [-1,1]){
+      add(limb(V(s*.09,.15,-.42),V(s*.10,.13,-.82),.058,cloth));
+      add(limb(V(s*.10,.13,-.82),V(s*.10,.12,-1.22),.05,cloth));
+      add(limb(V(s*.17,.16,.12),V(s*.21,.14,-.16),.042,cloth));
+      add(limb(V(s*.21,.14,-.16),V(s*.22,.14,-.46),.04,skinP));
+    }
+  } else if(pose==='duck'){
+    // crouch / duck under
+    const hip=V(0,.42,0), chest=V(0,.72,.10), neck=V(0,.90,.16), head=V(0,1.00,.18);
+    add(limb(hip,chest,.085,cloth));
+    add(limb(chest,neck,.05,skinP));
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.10,16,14),skinP);h.position.copy(head);h.castShadow=true;add(h);
+    for(const s of [-1,1]){
+      add(limb(V(s*.09,.42,0),V(s*.12,.40,.36),.06,cloth));
+      add(limb(V(s*.12,.40,.36),V(s*.12,.03,.30),.052,cloth));
+      add(limb(V(s*.17,.68,.10),V(s*.22,.48,.26),.042,cloth));
+    }
+  } else if(pose==='lean'){
+    const hip=V(0,.52,0), chest=V(0,.95,-.16), neck=V(0,1.18,-.26), head=V(0,1.32,-.30);
+    add(limb(hip,chest,.085,cloth));
+    add(limb(chest,neck,.05,skinP));
+    const h=new THREE.Mesh(new THREE.SphereGeometry(.105,16,14),skinP);h.position.copy(head);h.castShadow=true;add(h);
+    for(const s of [-1,1]){
+      add(limb(V(s*.09,.52,0),V(s*.075,.27,-.04),.055,cloth));
+      add(limb(V(s*.075,.27,-.04),V(s*.07,.03,-.06),.05,cloth));
+      add(limb(V(s*.16,.93,-.15),V(s*.235,.72,-.10),.045,cloth));
+      add(limb(V(s*.235,.72,-.10),V(s*.25,.53,-.06),.042,skinP));
+    }
+  }
+  g.traverse(o=>{if(o.isMesh)o.castShadow=true});
+  return g;
+}
+
+// ---------------------------------------------------------------- state
+let cur=-1, group3=null, figs=null, hangG=null, autoRotate=true, showFig=true;
+let inflate=1.0, opening=0, openingDir=0, animOpen=false;
+let unitEntries=[];   // {mesh, V, R0, R1, t0, t1}
+
+const listEl=document.getElementById('list');
+const CLASSNAME={edge:'棱-棱 铰接',vertex:'顶-顶 放射'};
+
+// ---------------------------------------------------------------- evolution tree
+const TX = { edge: 152, vertex: 232 };   // 两条演化支的 x 位置
+const NODE_R = 5.2;
+
+function treePos(node){
+  const x = TX[node.cls] ?? 150;
+  const st = TREE.stations.find(s => s.id === node.station);
+  // 同一站内多个节点：按 n 排序后上下微错开
+  const peers = TREE.nodes.filter(k => k.station === node.station)
+                            .sort((p, q) => p.n - q.n);
+  const i = peers.findIndex(k => k.id === node.id);
+  const off = (i - (peers.length - 1) / 2) * 17;
+  return { x, y: st.y * 402 + 40 + off };
+}
+
+function buildTree(){
+  const svg = document.getElementById('tree');
+  const P = {};
+  TREE.nodes.forEach(nd => P[nd.id] = treePos(nd));
+  let h = '';
+  // 姿态站标签 + 横向参考线
+  TREE.stations.forEach(st => {
+    const y = st.y * 402 + 40;
+    h += `<line class="axisline" x1="6" x2="246" y1="${y}" y2="${y}"
+            stroke-dasharray="1 4" opacity=".55"/>`;
+    h += `<text class="station-txt" x="6" y="${y - 6}">${st.name}</text>`;
+    h += `<text class="station-hint" x="6" y="${y + 6}">${st.hint}</text>`;
+  });
+  // 演化支标题
+  Object.entries(TREE.lineage).forEach(([k, L]) => {
+    h += `<text class="station-hint" x="${TX[k] ?? 150}" y="20" text-anchor="middle">${L.name}</text>`;
+  });
+  // 边 (parent -> child)
+  TREE.edges.forEach(e => {
+    const a = P[e.from], b = P[e.to];
+    const from = TREE.nodes.find(n => n.id === e.from);
+    const dx = (a.x + b.x) / 2;
+    const to = TREE.nodes.find(n => n.id === e.to);
+    const chosen = (from.tier==='final'||from.tier==='short') && (to.tier==='final'||to.tier==='short');
+    h += `<path class="branch ${chosen ? 'chosen' : ''}"
+        d="M${a.x},${a.y} C${dx},${a.y} ${dx},${b.y} ${b.x},${b.y}"/>`;
+  });
+  // 节点
+  TREE.nodes.forEach(nd => {
+    const p = P[nd.id];
+    const tier = nd.tier || (nd.valid ? (nd.chosen ? 'short' : 'out') : 'invalid');
+    const col = { final:'#e8b878', short:'#7fa6b8', out:'#556c79', invalid:'#b3656e' }[tier];
+    const rr  = tier === 'final' ? NODE_R + 1.4 : NODE_R;
+    h += `<g class="tnode" data-id="${nd.id}" data-tier="${tier}">`;
+    if (tier === 'final') {
+      h += `<circle class="selring" cx="${p.x}" cy="${p.y}" r="${rr + 4.5}"/>`;
+    }
+    h += `<circle class="main" cx="${p.x}" cy="${p.y}" r="${rr}"
+            fill="${col}" stroke="#0b1116" stroke-width="1.4"/>`;
+    h += `<text class="tlabel ${tier==='final'?'on':''}" x="${p.x + rr + 4}" y="${p.y + 3.2}">${nd.name}</text>`;
+    h += `</g>`;
+  });
+  svg.innerHTML = h;
+  svg.querySelectorAll('.tnode').forEach(g => {
+    g.onclick = () => {
+      const id = g.dataset.id;
+      const i = FORMS.findIndex(f => f.id === id);
+      if (i >= 0) select(i);
+    };
+  });
+}
+
+function disposeGroup(g){
+  if(!g) return;
+  scene.remove(g);
+  g.traverse(o=>{ if(o.geometry && o.geometry!==edgeGeo && o.geometry!==rodGeo) o.geometry.dispose(); });
+}
+
+function select(i){
+  cur=i;
+  document.querySelectorAll('.tnode').forEach(g=>{
+    const on = g.dataset.id === FORMS[i].id;
+    g.querySelector('circle.main').setAttribute('stroke', on ? '#fff3ae' : '#0b1116');
+    g.querySelector('circle.main').setAttribute('stroke-width', on ? '2.2' : '1.4');
+    g.querySelector('.tlabel').classList.toggle('on', on);
+    g.querySelector('circle.main').setAttribute('r', on ? '7.0' : (g.dataset.tier==='final'?'6.6':'5.2'));
+  });
+  const f=FORMS[i];
+  disposeGroup(group3); disposeGroup(figs); disposeGroup(hangG);
+  group3=new THREE.Group(); figs=new THREE.Group(); hangG=new THREE.Group();
+  scene.add(group3); scene.add(figs); scene.add(hangG);
+  unitEntries=[];
+  const V0=[];
+  const localVerts = f.vertexSet === 'edge' ? EDGE_VERTS : STD_VERTS;
+  f.units.forEach((u,k)=>{
+    const M = new THREE.Matrix4().fromArray(u.M.flat());
+    const g = makeUnit(localVerts);
+    g.matrixAutoUpdate = false;
+    g.matrix.copy(M);
+    g.userData.idx = k;
+    group3.add(g);
+    unitEntries.push(g);
+  });
+  applyTransforms(f);
+
+  // figures per form
+  const tn = TREE.nodes.find(n => n.id === f.id) || {};
+  const st = TREE.stations.find(s => s.id === tn.station) || { pose: 'stand' };
+  const pose = st.pose;
+  const fig = figure(pose);
+  const span = Math.max(f.size[0], f.size[2]);
+  // 人体站在形体旁边, 稍微错开, 避免与单元重叠导致读不清
+  const insideIds = new Set(['V4','V6','V8','E4','E5']);
+  const inside = insideIds.has(f.id);
+  const side = inside ? 0.0 : (span/2 + 0.20);
+  fig.position.set(inside ? 0 : side, 0, inside ? 0 : 0.30);
+  fig.rotation.y = inside ? Math.PI*0.15 : -Math.PI/2*0.34;
+  fig.scale.setScalar(inside ? 0.86 : 1);
+  figs.add(fig);
+
+  // hanging cables from the unit's topmost vertex up to 3.2 m
+  const box=new THREE.Box3().setFromObject(group3);
+  const topY=Math.max(box.max.y, 1.2);
+  f.units.forEach((u,k)=>{
+    const g = unitEntries[k];
+    const wpos = new THREE.Vector3(); g.getWorldPosition(wpos);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(.004,.004, 3.4 - box.max.y, 5),
+      new THREE.MeshStandardMaterial({color:0x9fb4bf, roughness:.5, metalness:.4}));
+    cable.position.set(wpos.x, box.max.y + (3.4 - box.max.y)/2, wpos.z);
+    hangG.add(cable);
+  });
+  // two overhead rails
+  const railMat=new THREE.MeshStandardMaterial({color:0x7f97a4,roughness:.4,metalness:.6});
+  [-1.15,1.15].forEach(z=>{
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,7,8), railMat);
+    r.rotation.z=Math.PI/2; r.position.set(0,3.42,z); hangG.add(r);
+  });
+
+  updatePanel(f);
+  // frame camera
+  const size=Math.max(...f.size);
+  const d = Math.max(3.1, size*2.0+1.9);
+  if(!userZoomed){
+    if (f.vertexSet === 'edge') {
+      // 棱-棱支: 相机放在共享棱侧前方, 让叶片朝镜头张开
+      cam.position.set(d*.86, Math.max(.95, size*.30 + .55), d*.42);
+    } else {
+      cam.position.set(d*.55, Math.max(1.05, size*.35 + .62), d*.88);
+    }
+    ctl.target.set(0, Math.max(.60, box.max.y*.55), 0);
+  }
+  applyToggles();
+}
+
+function applyTransforms(f, lerpT){
+  unitEntries.forEach((g,k)=>{
+    const M = new THREE.Matrix4().fromArray(f.units[k].M.flat());
+    const S = new THREE.Matrix4().makeScale(inflate, inflate, inflate);
+    g.matrix.copy(M).multiply(S);
+    g.matrixWorldNeedsUpdate = true;
+  });
+}
+
+let userZoomed=false;
+ctl.addEventListener('start',()=>{userZoomed=true;});
+
+function applyToggles(){
+  if(figs) figs.visible=showFig;
+  if(hangG) hangG.visible=document.getElementById('cHang').checked;
+  ctl.autoRotate=autoRotate;
+}
+
+function updatePanel(f){
+  document.getElementById('hudName').textContent=`${f.id} · ${f.name}`;
+  document.getElementById('hudMeta').textContent=`${f.n} 个单元 · ${CLASSNAME[f.cls]} · ${f.size[0]}×${f.size[1]}×${f.size[2]} m`;
+  document.getElementById('rName').textContent=`${f.id} · ${f.name}`;
+  document.getElementById('rTag').textContent=CLASSNAME[f.cls];
+  document.getElementById('rSizes').innerHTML=
+    `<div><b>${f.n}</b><span>单元数</span></div>
+     <div><b>${f.size[1].toFixed(2)}</b><span>高 m</span></div>
+     <div><b>${Math.max(f.size[0],f.size[2]).toFixed(2)}</b><span>跨度 m</span></div>`;
+  document.getElementById('rNote').textContent=f.note;
+  document.getElementById('rPost').textContent=f.posture;
+  document.getElementById('rInter').textContent=f.inter;
+  const w=document.getElementById('rWarn');
+  w.style.display = (f.tier==='invalid') ? 'block' : 'none';
+  w.textContent='⚠ 这个形态在几何上不成立: 相邻两单元夹角 60° < 二面角 70.53°, 六个单元必然互相穿插。列出它是为了说明一条棱最多只能接 5 个。';
+  document.getElementById('stat').innerHTML=
+    `当前: <b>${f.name}</b> · ${f.n} 单元<br>单元体积 43.99 L · 外接球 R 0.441 m`;
+}
+
+// ---------------------------------------------------------------- loop
+function resize(){
+  const r=stage.getBoundingClientRect();
+  renderer.setSize(r.width,r.height,false);
+  cam.aspect=r.width/r.height; cam.updateProjectionMatrix();
+}
+addEventListener('resize',resize);
+new ResizeObserver(resize).observe(stage);
+
+let last=performance.now();
+function tick(now){
+  const dt=Math.min(.05,(now-last)/1000); last=now;
+  ctl.update();
+  renderer.render(scene,cam);
+  requestAnimationFrame(tick);
+}
+
+document.getElementById('bRotate').onclick=e=>{
+  autoRotate=!autoRotate; e.target.classList.toggle('on',autoRotate); applyToggles();
+};
+document.getElementById('bFig').onclick=e=>{
+  showFig=!showFig; e.target.classList.toggle('on',showFig); applyToggles();
+};
+document.getElementById('bOpen').onclick=e=>{
+  animOpen=!animOpen; e.target.classList.toggle('on',animOpen);
+  ctl.autoRotate=false; autoRotate=false;
+  document.getElementById('bRotate').classList.remove('on');
+  if(animOpen) openingDir=1; else openingDir=-1;
+};
+document.getElementById('sInfl').oninput=e=>{
+  inflate=+e.target.value/100;
+  document.getElementById('vInfl').textContent=inflate.toFixed(2);
+  if(cur>=0) applyTransforms(FORMS[cur]);
+};
+document.getElementById('cHang').onchange=applyToggles;
+cv.addEventListener('dblclick',()=>{userZoomed=false; if(cur>=0) select(cur);});
+
+if (new URLSearchParams(location.search).has('clean')) {
+  document.querySelectorAll('.hint,.hud,.btns,.sw,.stat').forEach(e=>e.style.display='none');
+}
+buildTree(); resize(); requestAnimationFrame(tick);
+select(0);
+window.__ready=true;
+</script>
+</body>
+</html>

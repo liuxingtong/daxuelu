@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>假面舞会 · 三角聚合实验</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#101920;color:#e7e9e7;font:14px system-ui}main{display:grid;grid-template-columns:300px 1fr;height:100vh}aside{padding:28px 22px;overflow:auto;background:#17232b;border-right:1px solid #34414a}h1{font-size:23px;margin:8px 0}small,.muted{color:#a8bbc4}p{line-height:1.7}button,select{background:#293b46;color:#fff;border:1px solid #526774;border-radius:7px;padding:10px;margin:4px 2px;cursor:pointer}button:hover{background:#415765}label{display:block;margin:17px 0 7px}input[type=range]{width:100%;accent-color:#e6b566}#view{position:relative;overflow:hidden}canvas{width:100%;height:100%;touch-action:none;display:block}#tip{position:absolute;bottom:22px;left:24px;color:#c1ced2;background:#17232bd9;padding:10px 14px;border-radius:6px;pointer-events:none}#info{padding:13px;background:#22323c;border-radius:8px;margin-top:20px;min-height:110px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0}.dot{width:10px;height:10px;border-radius:3px;display:inline-block;margin-right:7px}.stat{font-size:12px;color:#aac0ca;border-top:1px solid #40515b;padding-top:16px;margin-top:20px}@media(max-width:700px){main{grid-template-columns:210px 1fr}aside{padding:18px 12px}h1{font-size:18px}}</style>
+<main><aside><small>WINTER MASQUERADE / 01</small><h1>三角聚合实验</h1><p class="muted">少量大气枕，组合成人体尺度的临时身体。</p><label>身体构形</label><select id="shape"><option value="wing">双翼 · 多点对接</option><option value="arch">弧身 · 站姿倚靠</option><option value="seat">环身 · 单人坐憩</option></select><label>聚合进度 <span id="progressText">100%</span></label><input id="progress" type="range" min="0" max="100" value="100"><button id="play">播放聚合</button><button id="reverse">播放分离</button><label>单元尺度 <span id="scaleText">0.75 m</span></label><input id="scale" type="range" min="60" max="90" value="75"><button id="random">随机功能</button><button id="reset">重置视角</button><div class="legend" id="legend"></div><div id="info">点击三角单元，查看它的功能与个体参数。</div><div class="stat" id="stats"></div><p class="muted" style="font-size:12px">拖动旋转 · 滚轮缩放 · 点击选中<br>组团始终保留连接，沿索靠近后多点对接。此处为几何与行为示意，未模拟结构、热场或真实机电控制。</p></aside><section id="view"><canvas id="c" aria-label="可旋转的三维三角机器人聚合场景"></canvas><div id="tip">大学路冬夜 / 人体参考 1.70 m</div></section></main>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d'),$=id=>document.getElementById(id);
+const types=['透明','供热','照明','吸声','支撑','缓冲','延展','声音交互'],colors=['#b9d7e2','#ffb153','#fff3c7','#c5baa1','#b5cbd3','#a5c9d3','#94bdaf','#b4aecb'];
+$('legend').innerHTML=types.map((t,i)=>`<span><i class="dot" style="background:${colors[i]}"></i>${t}</span>`).join('');
+let yaw=-.32,pitch=.16,zoom=1,progress=1,scale=.75,selected=-1,modules=[],anim=null,hit=[],W,H,drag=null,moved=false,seed=1842;
+function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
+const add=(a,b)=>a.map((v,i)=>v+b[i]),mul=(a,s)=>a.map(v=>v*s),mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+function project(p){let x=p[0]*Math.cos(yaw)+p[2]*Math.sin(yaw),z=-p[0]*Math.sin(yaw)+p[2]*Math.cos(yaw),y=p[1]-1.2;let yy=y*Math.cos(pitch)-z*Math.sin(pitch),zz=y*Math.sin(pitch)+z*Math.cos(pitch),k=Math.min(W/7.8,H/4.5)*zoom*8/(8+zz);return [W/2+x*k,H*.53-yy*k,zz,k]}
+function line(a,b,color='#6b858e',w=1){a=project(a);b=project(b);ctx.strokeStyle=color;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+function poly(v,fill,stroke){ctx.beginPath();v.map(project).forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=.8;ctx.stroke()}}
+function gridTri(x,y,flip,z=0){let h=Math.sqrt(3)/2;return flip?[[x,y+h,z],[x+1,y+h,z],[x+.5,y,z]]:[[x,y,z],[x+1,y,z],[x+.5,y+h,z]]}
+function build(){modules=[];let shape=$('shape').value;for(let g=0;g<2;g++)for(let row=0;row<3;row++)for(let j=0;j<2;j++){
+let v=gridTri(j*.5,row*Math.sqrt(3)/2,(row+j)%2);v=v.map(p=>{let x=(p[0]-.75)*scale,y=p[1]*scale+.05,z=0;if(shape==='wing'){x+=(g?1:-1)*.57;z=.14*Math.sin(row+j);}
+if(shape==='arch'){let a=(p[1]/2.6)*2.3-1.2;x=Math.sin(a)*.95+(g?1:-1)*.75;y=1.05+Math.cos(a)*.98;z=(p[0]-.75)*scale;}
+if(shape==='seat'){let yy=p[1]*scale;x=(p[0]-.75)*scale+(g?.52:-.52);if(row===0){y=.48;z=yy-.72;}else {y=.48+(yy-.65);z=.12+(p[0]-.75)**2*.2;} }
+return [x,y,z]});modules.push({v,g,type:modules.length%8,id:modules.length+1,personality:[rnd(),rnd(),rnd(),rnd(),rnd()]});}
+selected=-1;updateStats();}
+function updateStats(){let count=types.map((_,i)=>modules.filter(m=>m.type===i).length);$('stats').innerHTML=`12 个自治单元 · 2 个基础组团<br>种子 ${seed} · ${types.map((t,i)=>count[i]?t+' '+count[i]:'').filter(Boolean).join(' / ')}`;}
+function transform(p,g){let gap=(1-progress)*1.05;return [p[0]+(g?gap:-gap),p[1]+(1-progress)*.15,p[2]+Math.sin((1-progress)*Math.PI)*.12*(g?1:-1)]}
+function surface(v,u,w,bulge=.07){let a=1-u-w;return add(add(mul(v[0],a),mul(v[1],u)),add(mul(v[2],w),[0,0,-bulge*27*a*u*w]));}
+function tri(m){let v=m.v.map(p=>transform(p,m.g)),center=mul(v.reduce(add,[0,0,0]),1/3),t=m.type,n=9;
+for(let a=0;a<n;a++)for(let b=0;b<n-a;b++){let u=a/n,w=b/n,points=[surface(v,u,w,t===5?.15:.07),surface(v,u+1/n,w,t===5?.15:.07),surface(v,u,w+1/n,t===5?.15:.07)];poly(points,`rgba(173,211,225,${.055+.045*(a/n)})`);if(b<n-a-1)poly([points[1],surface(v,u+1/n,w+1/n,t===5?.15:.07),points[2]],'rgba(190,222,235,.07)');}
+poly(v,'rgba(197,226,238,.08)',m.id-1===selected?'#fff3ae':'#a2bac5');
+let inset=v.map(p=>mix(center,p,.68));const loc=(u,w)=>surface(v,u,w,.09);
+if(t===1){for(let i=1;i<8;i++){let w=i/10;line(loc(.12,w),loc(.85-w,w),'#ffb65f',2)} }
+if(t===2){poly(inset,'rgba(255,249,215,.85)','#fff7db');}
+if(t===3){poly(inset,'#afa897','#d9cfb4');for(let i=0;i<30;i++){let a=((i*17)%31)/35,b=((i*11)%29)/34;if(a+b>.87)continue;let p=project(surface(inset,a,b,.01));ctx.fillStyle='#706c61';ctx.fillRect(p[0],p[1],1.4,1.4);}}
+if(t===4)v.forEach(p=>line(center,p,'#d3e2e2',3));
+if(t===5){for(let i=0;i<3;i++){let mid=mix(center,v[i],.4);let pp=project(mid);ctx.strokeStyle='#b6d4df';ctx.beginPath();ctx.ellipse(pp[0],pp[1],pp[3]*.12,pp[3]*.065,0,0,7);ctx.stroke();}}
+if(t===6){for(let i=1;i<10;i++){let p=mix(v[0],v[1],i/10);line(add(p,[0,.035,0]),add(p,[0,-.035,0]),'#b3dcc7',1.4)}}
+if(t===7){let pp=project(center);ctx.fillStyle='#a6acbd';ctx.beginPath();ctx.arc(pp[0],pp[1],pp[3]*.065,0,7);ctx.fill();ctx.fillStyle='#4b5365';for(let k=0;k<8;k++){ctx.beginPath();ctx.arc(pp[0]+Math.cos(k)*pp[3]*.035,pp[1]+Math.sin(k)*pp[3]*.035,1,0,7);ctx.fill();}}
+v.forEach(p=>{let pp=project(p);ctx.fillStyle='#d1d8dc';ctx.beginPath();ctx.arc(pp[0],pp[1],2.4,0,7);ctx.fill()});hit.push({id:m.id-1,v:v.map(project)});
+}
+function person(x,z,sit=false){let base=sit?.42:0,head=[x,base+1.55*(sit?.72:1),z];let pp=project(head);ctx.fillStyle='#b69c87';ctx.beginPath();ctx.arc(pp[0],pp[1],pp[3]*.09,0,7);ctx.fill();let neck=[x,head[1]-.12,z],hip=[x,base+.8*(sit?.65:1),z];line(neck,hip,'#c5c4b9',17*pp[3]/100);for(let side of [-1,1]){let knee=[x+side*.1,sit?.43:.4,z+(sit?-.35:0)],foot=[x+side*.11,.04,z+(sit?-.48:0)];line(hip,knee,'#7d8b91',7);line(knee,foot,'#7d8b91',6);line(neck,[x+side*.23,head[1]-.55,z-.06],'#b6b7af',5)}}
+function render(){W=c.clientWidth;H=c.clientHeight;let d=devicePixelRatio||1;if(c.width!==Math.round(W*d)||c.height!==Math.round(H*d)){c.width=W*d;c.height=H*d}ctx.setTransform(d,0,0,d,0,0);ctx.clearRect(0,0,W,H);let bg=ctx.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#12212d');bg.addColorStop(1,'#29373d');ctx.fillStyle=bg;ctx.fillRect(0,0,W,H);
+for(let x=-5;x<=5;x++)line([x,0,-4],[x,0,4],'#38484e');for(let z=-4;z<=4;z++)line([-5,0,z],[5,0,z],'#38484e');
+for(let z of [-.5,.6])line([-5,2.9,z],[5,2.9,z],'#82979e');for(let g=0;g<2;g++){let vv=modules.filter(m=>m.g===g).flatMap(m=>m.v.map(p=>transform(p,g)));let top=vv.reduce((a,b)=>a[1]>b[1]?a:b);line([top[0],2.9,top[2]],top,'#9eafb5');}
+person(-1.6,-.1);person(.35,-.5,$('shape').value==='seat');hit=[];modules.slice().sort((a,b)=>project(a.v[0])[2]-project(b.v[0])[2]).reverse().forEach(tri);
+if($('shape').value==='wing'){for(let y of [.15,.77,1.38]){let gap=(1-progress)*1.05;line([-gap-.02,y,0],[gap+.02,y,0],progress>.96?'#e7ba78':'#6a8c95',progress>.96?3:1)}}
+requestAnimationFrame(render)}
+$('random').onclick=()=>{modules.forEach(m=>{m.type=Math.floor(rnd()*8);m.personality=Array.from({length:5},rnd)});updateStats();$('info').textContent='已重新生成各单元的功能与独立性格。点击查看。'};
+$('shape').onchange=()=>{build();$('info').textContent='构形已切换。点击单元查看。'};$('scale').oninput=e=>{scale=+e.target.value/100;$('scaleText').textContent=scale.toFixed(2)+' m';build()};
+$('progress').oninput=e=>{anim=null;progress=+e.target.value/100;$('progressText').textContent=e.target.value+'%'};
+function animate(to){let start=performance.now(),from=progress;anim={};let token=anim;function step(now){if(anim!==token)return;let t=Math.min(1,(now-start)/2400);progress=from+(to-from)*(t*t*(3-2*t));$('progress').value=progress*100;$('progressText').textContent=Math.round(progress*100)+'%';if(t<1)requestAnimationFrame(step);else anim=null}requestAnimationFrame(step)}
+$('play').onclick=()=>{if(progress>.99)progress=0;animate(1)};$('reverse').onclick=()=>animate(0);$('reset').onclick=()=>{yaw=-.32;pitch=.16;zoom=1};
+c.onpointerdown=e=>{drag=[e.clientX,e.clientY];moved=false;c.setPointerCapture(e.pointerId)};c.onpointermove=e=>{if(!drag)return;let dx=e.clientX-drag[0],dy=e.clientY-drag[1];if(Math.abs(dx)+Math.abs(dy)>2)moved=true;yaw+=dx*.007;pitch=Math.max(-.6,Math.min(.8,pitch+dy*.005));drag=[e.clientX,e.clientY]};
+c.onpointerup=e=>{drag=null;if(moved)return;let r=c.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let inside=v=>{let signs=v.map((a,i)=>{let b=v[(i+1)%3];return (x-b[0])*(a[1]-b[1])-(a[0]-b[0])*(y-b[1])});return signs.every(s=>s>=0)||signs.every(s=>s<=0)};let found=hit.slice().reverse().find(h=>inside(h.v));if(found){selected=found.id;let m=modules[selected];$('info').innerHTML=`<b>三角单元 ${String(m.id).padStart(2,'0')} · ${types[m.type]}</b><p>基础组团 ${m.g?'B':'A'}<br>独立性格 E / A / C / N / O<br>${m.personality.map(v=>v.toFixed(2)).join(' / ')}</p>`}};
+c.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.5,Math.min(2.5,zoom*Math.exp(-e.deltaY*.001)))},{passive:false});build();render();
+</script></html>
