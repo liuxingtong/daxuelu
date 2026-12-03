@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>大学路 · 冬日假面舞会</title>
+<style>
+:root{color-scheme:dark;--bg:#101917;--panel:#1a2521;--line:#405049;--ink:#eef0e6;--muted:#b9c5ba;--mint:#a6d8be;--warm:#ffc284;--violet:#c6b4ec}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"PingFang SC",sans-serif}button,select,input{font:inherit}button,select,input[type=number]{background:#24352e;color:var(--ink);border:1px solid #536459;border-radius:6px;padding:6px 9px;min-width:0}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:#355849;border-color:var(--mint)}button:disabled{opacity:.5;cursor:default}a{color:var(--mint)}:focus-visible{outline:2px solid var(--warm);outline-offset:2px}
+.top,main{margin:auto;max-width:1600px;padding:0 clamp(14px,3vw,46px)}.top{padding-top:27px;padding-bottom:18px;display:flex;gap:14px 28px;align-items:end;flex-wrap:wrap;justify-content:space-between}.kicker{color:var(--mint);font-size:13px;letter-spacing:.14em}h1{font-size:clamp(25px,4vw,45px);line-height:1.15;margin:5px 0;font-weight:650}h2{font-size:19px;margin:0}h3{font-size:15px;margin:0 0 7px}p{margin:3px 0 10px}.sub,.small,small{color:var(--muted);font-size:13px}.jump,.scenes,.buttons{display:flex;gap:6px;flex-wrap:wrap}.jump a{padding:4px 1px;margin-right:10px;text-underline-offset:4px}.scenes{margin:0 0 12px}.scenes button{padding:9px 12px}.scenes b{color:var(--mint);padding-right:6px}.grid{display:grid;grid-template-columns:minmax(0,2fr) minmax(300px,1fr);gap:12px}.panel{border:1px solid var(--line);background:var(--panel);border-radius:10px;overflow:hidden;min-width:0}.bar{padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.pad{padding:12px 14px}iframe{border:0;display:block;width:100%;background:#0d1416}#map{height:clamp(437px,calc(55vh + 168px),723px);background:#fafbf7}#forms{height:clamp(610px,79vh,910px)}#study{height:clamp(640px,85vh,1000px)}.street-header{padding-left:0}.tag{padding:3px 8px;border-radius:5px;background:#333245;color:#ece1ff;font-weight:650}.maplegend{color:var(--muted);font-size:12px}.maplegend span{display:inline-block;margin:0 9px 0 0}.marker{color:var(--violet)}.heat{color:var(--warm)}.reason{min-height:46px;color:var(--ink)}.metrics{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.metrics b{color:var(--ink)}.log{padding-left:20px;min-height:54px;margin:6px 0;font-size:12px;color:var(--muted)}
+.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 11px}.controls label{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}.checks{display:flex;flex-wrap:wrap;gap:5px 12px;font-size:12px;margin:10px 0}.checks label{display:flex;align-items:center;gap:4px}.section{margin:16px 0}.thermal{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}.thermal article{border:1px solid var(--line);background:var(--panel);border-radius:9px;padding:12px}.t25map{display:block;width:100%;max-height:250px}.t25map [data-t25-zone]{stroke:#c9d3cc;stroke-width:1.25;cursor:pointer}.t25map [data-t25-zone].focus{stroke:white;stroke-width:3}.note{min-height:55px}.rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.rules button{text-align:left;display:grid;gap:5px}.rules img{width:100%;height:230px;object-fit:contain;background:#e9eeeb;border-radius:4px}dialog{max-height:91vh;max-width:95vw;background:#192622;color:var(--ink);border:1px solid var(--line)}dialog img{display:block;max-width:100%;max-height:78vh;object-fit:contain}summary{cursor:pointer}details{margin:6px 0}footer{padding:12px 0 27px}.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}@media(max-width:570px){.rules,.thermal{grid-template-columns:1fr}.rules img{height:160px}}
+
+.catalog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;padding:0 14px 8px}
+.catalog button{display:grid;grid-template-rows:auto auto auto;justify-items:start;align-content:start;text-align:left;padding:8px;background:#17241f;min-width:0}
+.catalog button[aria-pressed=true]{background:#294336}.catalog canvas{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:6px}.catalog b{font-size:13px}.catalog small{font-size:11px}.catalog .number{color:var(--mint);font-family:monospace;margin-right:6px}
+@media(max-width:1120px){.catalog{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:510px){.catalog{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.workbench{display:grid;grid-template-columns:minmax(230px,285px) minmax(0,1fr);border-top:1px solid var(--line)}
+#inputs{border-right:1px solid var(--line)}#inputs .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
+#inputs details{border-top:1px solid var(--line);padding-block:6px}#inputs label{min-width:0}#inputs input,#inputs select{max-width:100%}
+.viewpane{min-width:0}#mappingDetail{padding-top:0;min-height:24px}.contact-color{color:var(--violet)}
+@media(max-width:960px){.workbench{grid-template-columns:1fr}#inputs{border-right:0;border-bottom:1px solid var(--line)}#inputs .controls{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}}
+</style>
+<header class="top">
+  <div><div class="kicker">大学路 · 街道智能体研究</div><h1>冬日假面舞会</h1><div class="sub">街道互动、人体需求与四面体选择性加热</div></div>
+  <nav class="jump" aria-label="页面章节"><a href="#morphology">三维形态</a><a href="#body">身体需求</a><a href="#research">V25 研究平台</a><a href="#source">规则图</a><a href="#street">互动平面</a></nav>
+</header>
+<main>
+<nav id="scenes" class="scenes" aria-label="街道场景"></nav>
+<section id="morphology" class="panel section">
+  <div class="bar"><div><h2>三维形态与模块映射</h2><div class="small">0.72 m 正四面体 · 拖动旋转，滚轮缩放 · 形态与热需求共用人体位置</div></div><label>形态原型 <select id="profile" aria-label="形态原型"></select></label></div>
+  <div id="formCatalog" class="catalog" aria-label="六种已生成的四面体形态"></div>
+  <div class="workbench">
+    <section id="inputs" class="pad" aria-label="三维与平面共用工况">
+      <h3>V25 工况</h3>
+      <div class="controls" id="fields"></div>
+      <div class="checks" id="checks"></div>
+      <details><summary>个体衣着与接触依据</summary><div class="controls" id="detailFields"></div><div class="checks" id="detailChecks"></div></details>
+      <details id="pairControls" hidden><summary>第二位使用者</summary><div class="controls" id="pairFields"></div><p class="small">默认沿用当前气候和衣着，可单独调整第二位的衣着与双手状态。</p></details>
+      <details id="branchControls"><summary>场景分支参数</summary><div class="controls" id="branchFields"></div><button id="saveClimate">保存当前气候为撤场前态</button> <span class="small" id="snapshot"></span></details>
+      <p class="small">Ta、Tr 和人位风速参与干态换热计算，RH 用于工况记录。参数同时更新三维和底部地图。</p>
+    </section>
+    <div class="viewpane">
+      <div class="bar small" id="threeControls">
+        <div class="buttons" role="group" aria-label="三维需求图层">
+          <button data-layer="heat" aria-pressed="true">加热需求</button><button data-layer="attach" aria-pressed="false">贴附需求</button><button data-layer="fit" aria-pressed="false">形态与承托</button>
+        </div>
+        <span id="threeLegend">橙色候选 · 红橙启用</span>
+      </div>
+      <div class="pad small" id="mappingDetail" role="status"></div>
+      <iframe id="forms" name="forms" title="三维四面体形态及生长过程"></iframe>
+    </div>
+  </div>
+</section>
+<section class="section" id="body">
+  <h2>局部热参考与贴附候选</h2><p id="branch" class="small"></p>
+  <div class="thermal"><article><h3>加热需求参考图</h3><div id="heatMap"></div></article><article><h3>温暖性贴附候选图</h3><div id="touchMap"></div></article></div>
+  <p class="note small" id="zoneInfo"></p>
+</section>
+<section class="panel section" id="research">
+  <div class="bar"><div><h2>V25 完整研究平台</h2><div class="small">综合评估、场地与天气、个体与衣着、分支公式、研究依据、温暖性触感</div></div></div>
+  <details class="pad" id="researchPanel"><summary>展开 V25 全部分析与图档</summary>
+    <div class="bar"><div class="buttons"><button id="sendResearch" disabled>把当前推演工况带入 V25</button><button id="applyResearch" disabled>用 V25 当前工况重新推演</button></div><span id="researchStatus" role="status" class="small"></span></div>
+    <iframe id="study" name="study" title="V25 完整人体保暖与温暖性触感研究平台"></iframe>
+  </details>
+</section>
+<section class="section" id="source">
+  <details><summary>查看飞书文档中的三张宏观规则图</summary><div class="rules" id="ruleImages"></div></details>
+</section>
+<div class="bar street-header"><label>地图场景 <select id="mapScene" aria-label="地图场景"></select></label></div>
+<section class="grid" id="street">
+  <div class="panel">
+    <div class="bar"><h2>大学路互动平面</h2><button id="mapMode">原平面工具</button><span class="maplegend"><span class="marker">点选 01–06 查看装置规则</span><span>浅紫虚线为路径</span><span class="heat">● 暖光 / 高亮加热模块</span></span></div>
+    <iframe id="map" name="street-map" title="大学路互动平面"></iframe>
+  </div>
+  <div class="panel pad">
+    <div class="inline"><h2>当前响应</h2><span id="phase" class="tag" role="status">载入中</span></div>
+    <p id="reason" class="reason"></p>
+    <div class="buttons" id="actions">
+      <button id="replay">重演场景</button><button id="usePerson">观察所选行人</button><button id="accept">接受贴附邀约</button><button id="heatOnly">仅取暖</button><button id="decline">让开 / 离开</button>
+    </div>
+    <p class="small" id="acceptNote"></p>
+    <div class="metrics" id="metrics"></div>
+    <ol class="log" id="events" reversed></ol>
+    <h3>当前人物与环境</h3>
+    <p id="mapInputs" class="small"></p>
+    <p id="mapContact" class="small"></p>
+    <a class="small" href="#inputs">调整三维与地图共用工况</a>
+    <details><summary>装置性格与实施条件</summary><div class="controls" id="deviceFields"></div><div class="checks" id="contactChecks"></div><p class="small">试探灯色温 3200 K。图中的 1.05 / 1.15 m 展示高度、2.35 m 收拢净空和 4.0 m 车行净空是设计规则。平面图用投影示意，垂向行程与机械接触需专项验证。</p></details>
+  </div>
+</section>
+<footer class="small">当前为概念推演。面距离是承托代理。热流是固定 33 ℃ 参考表面的干态计算值。贴附接口、设备功率和实际承重需另行验证。 <a href="https://my.feishu.cn/wiki/BgDkwNixGiZYqCkR6X2cfn1Jnnc">飞书项目文档</a></footer>
+</main>
+<dialog id="ruleDialog"><form method="dialog"><button>关闭</button></form><img alt=""></dialog>
+<script>
+const payload = /* PAYLOAD */;
+</script>
+<script>
+/* THERMAL_ENGINE */
+</script>
+<script>
+/* PLATFORM_SCRIPT */
+</script>
+</html>

@@ -4,6 +4,8 @@
 
 **在线页面：** https://liuxingtong.github.io/daxuelu/
 
+**冬日互动版：** 本地打开 [winter.html](winter.html)。五种场景共用 V25 工况，实时联动人体热需求与贴附需求、六种四面体形态和底部互动平面。双人形态可分别调整衣着。使用和重建方法见[最新版说明](output/winter-interaction/README.md)。
+
 > GitHub Pages 使用 **Deploy from a branch**（`main` / `/root`），不消耗 Actions 分钟；仓库必须是 **public**（private 仓库的 Pages 需要付费计划）。
 
 ![交互页面预览](docs/preview.png)
