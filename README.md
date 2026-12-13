@@ -51,3 +51,8 @@ node --test tests/*.test.mjs
 - `output/imagegen/`（生成图片与 prompt，保留在本机）
 
 页面本身不依赖这些文件。
+
+
+## 悬索机器人与人体需求节点演示
+
+新增 [交互演示](https://liuxingtong.github.io/daxuelu/robot-demo/)：五种场景、异质行人、30 个人体节点、v44 需求计算及五因素沿索调度。完整运行文件位于 `robot-demo/`；保留全部相对路径，原首页不变。详见 [运行说明](robot-demo/README.md)。
