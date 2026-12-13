@@ -86,6 +86,8 @@
   return {p,demand,dock,nodes,factors,score,reason,eligible:!reason};
  }
  function chooseTarget(rows,current){const eligible=rows.filter(r=>r.eligible).sort((a,b)=>b.score-a.score),held=eligible.find(r=>r.p.id===current),best=eligible[0];return held&&best.score<held.score+8?held:best??null;}
- root.RobotSimulation={random,inside,makeNavigation,makeCrowd,makeSceneCrowd,SCENARIOS,stepPerson,bodyNodes,nodeValues,candidate,chooseTarget,clamp};
+ function applyCoverage(nodes,options={}){const permitted=options.eligible&&(options.active||options.potential);return nodes.map(n=>{const fit=permitted?clamp(n.spatialFit||0,0,1):0,heatCoverage=fit*clamp(options.heatEfficiency??.75,0,1),contactCoverage=fit*clamp(options.contactEfficiency??.9,0,1);return {...n,heatCoverage,contactCoverage,heatMet:n.heat*heatCoverage,contactMet:n.contact*contactCoverage,heatGap:n.heat*(1-heatCoverage),contactGap:n.contact*(1-contactCoverage)};});}
+ function coverageSummary(nodes,demand){const result={heat:0,contact:0,heatGap:0,contactGap:0,heatMet:0,contactMet:0};let total=0;for(const [zone,weight]of Object.entries(demand.weights||{})){const group=nodes.filter(n=>n.zone===zone);if(!group.length)continue;total+=weight;for(const key of Object.keys(result))result[key]+=weight*group.reduce((sum,n)=>sum+(n[key]||0),0)/group.length;}if(total)for(const key of Object.keys(result))result[key]/=total;return result;}
+ root.RobotSimulation={random,inside,makeNavigation,makeCrowd,makeSceneCrowd,SCENARIOS,stepPerson,bodyNodes,nodeValues,candidate,chooseTarget,applyCoverage,coverageSummary,clamp};
  if(typeof module!=='undefined')module.exports=root.RobotSimulation;
 })(typeof window==='undefined'?globalThis:window);
