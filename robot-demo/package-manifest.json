@@ -5,8 +5,8 @@
   "files": [
     {
       "path": "index.html",
-      "bytes": 7374,
-      "sha256": "26a4f6f9b92caced83fc79404bafea09e3896951215d5d42234630a14445879a"
+      "bytes": 7286,
+      "sha256": "2863c20b41212bb20d5b31a1d8707244cc17c6210a159ac6b28cf88df55b13af"
     },
     {
       "path": "style.css",
@@ -35,8 +35,8 @@
     },
     {
       "path": "simulation.js",
-      "bytes": 12523,
-      "sha256": "67feda36c345aa1c762e9cd25d10d23a34bd1e0a6fc52f655939853ac82b6b4b"
+      "bytes": 12799,
+      "sha256": "f40316b2371c45a818df086c303cc5c5f103a360a102b10efdc30e04e29ad49a"
     },
     {
       "path": "models.js",
@@ -45,8 +45,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 37320,
-      "sha256": "e7b536237bb8c3098ecffeafbe5f97af892d82458b1e209c2235ac8ffba65a5c"
+      "bytes": 37080,
+      "sha256": "3762cef506089d898a9281ca391dd509a7d268ac825a1ea5f36fc5e165013d90"
     },
     {
       "path": "demand-source.html",
@@ -55,8 +55,8 @@
     },
     {
       "path": "README.md",
-      "bytes": 1967,
-      "sha256": "1e3c699118b1c07e50e3d58806f40726080c98dcbb21faa982ec90cca4c3ce99"
+      "bytes": 2023,
+      "sha256": "e5881139000ce9ed609f358778e51abb483d1e6242c36b87b6557562e2374c4f"
     },
     {
       "path": "启动本地预览.cmd",
