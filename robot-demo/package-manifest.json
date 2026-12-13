@@ -5,18 +5,18 @@
   "files": [
     {
       "path": "index.html",
-      "bytes": 6000,
-      "sha256": "a1891fbb7b6bd50fc8b9f8c6e070821ef2da2e560ffa28414b748f04ce275c6d"
+      "bytes": 5984,
+      "sha256": "2c321432b4617e8d93c161847a556f1cb0d26206e21bcdfa9ed7dd67400412d6"
     },
     {
       "path": "style.css",
-      "bytes": 13374,
-      "sha256": "d9cf91c2614170eaecd4d6bd1db9821a652f63f2dbabc2c1356d07535240da75"
+      "bytes": 13373,
+      "sha256": "ebd66b8b541978e192f80516fabe66b15de5c328af8c5444d6767bf5691fb341"
     },
     {
       "path": "three.min.js",
-      "bytes": 669891,
-      "sha256": "13767d37502d7b7b72296eac9bc699d083743de85b7ba17557f6842fe789b857"
+      "bytes": 669884,
+      "sha256": "170c6789f43217c96b3170f4b42fafe135de7f7cd48497a4218f9757ee1d49fa"
     },
     {
       "path": "model-data.js",
@@ -35,33 +35,33 @@
     },
     {
       "path": "simulation.js",
-      "bytes": 11631,
-      "sha256": "25ecc35636672c9159465f5641a44b94955fbb9b5a4bf56199ae4162465c04b5"
+      "bytes": 11540,
+      "sha256": "df633771618fd963ad9fbc233219bdf1637b028c07b515281027e914944b7277"
     },
     {
       "path": "models.js",
-      "bytes": 3345,
-      "sha256": "48783bf2c284bebf5994a1952b77a0c84a4925e4fca266d207bb7e9d866e0a17"
+      "bytes": 3323,
+      "sha256": "503409a95c607928909c81747c56cb532fc674d74f89ca132c4be722c264598a"
     },
     {
       "path": "app.js",
-      "bytes": 34729,
-      "sha256": "760fbc048de891297e88bfd1216d76aa98d245d1f0adc9570aef696c99dfdeab"
+      "bytes": 34608,
+      "sha256": "a4c865b397189f5af67113afd70360f82540117d2da5ec37997f43c1176a4ab5"
     },
     {
       "path": "demand-source.html",
-      "bytes": 14084490,
-      "sha256": "9eb338ea8247bb341fd78c99ea53ae61ad53c25075cb459f25aa706e3edb41da"
+      "bytes": 14082946,
+      "sha256": "b144fb3d493d2871c72977b0e2091dfa95ca4f5b19b0b6a21229dabae74f0877"
     },
     {
       "path": "README.md",
-      "bytes": 1633,
-      "sha256": "e67807fb5904b0ce243c9a20868e44cdfccbfeee07fca0d225abedc050cc63f0"
+      "bytes": 1604,
+      "sha256": "d3c17ef358147613bb71afa7b71c27857ffea182398c66e54a0f66c774ac830f"
     },
     {
       "path": "启动本地预览.cmd",
-      "bytes": 185,
-      "sha256": "82b338bf8c49e5c1a9f5e0a066822bea5e4201910b2a7bef02ee501904386270"
+      "bytes": 179,
+      "sha256": "1d62763cae57be53f8170c4aad62db586f900d127b75c7dc517b3bad0686c7bc"
     }
   ]
 }
